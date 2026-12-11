@@ -83,13 +83,6 @@ main{position:relative;z-index:2;background:var(--bg);border-top:1px solid var(-
 .head>p{padding-bottom:.5em;text-align:right}
 .head .eyebrow{padding-bottom:0}
 
-/* marquee of the channels he cuts for */
-.marq{overflow:hidden;border-bottom:1px solid var(--line);padding:clamp(22px,3vw,36px) 0;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.mq{display:flex;align-items:center;width:max-content;animation:mq 46s linear infinite}
-.mq span{font-family:'Instrument Serif',serif;font-size:clamp(40px,6vw,92px);line-height:1;white-space:nowrap;padding:0 clamp(20px,2.4vw,40px)}
-.mq span:nth-of-type(even){color:transparent;-webkit-text-stroke:1px rgba(243,239,232,.45)}
-.mq i{font-style:normal;color:var(--warm);font-size:clamp(20px,2.4vw,34px)}
-@keyframes mq{to{transform:translateX(-50%)}}
 
 /* brands */
 .cos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
@@ -225,7 +218,7 @@ dialog::backdrop{background:rgba(5,5,6,.9);backdrop-filter:blur(8px)}
   .shorts>*,.say>*{flex:0 0 68%;scroll-snap-align:start}
 }
 @media (prefers-reduced-motion:reduce){
-  .id h1,.role,.facts,.cue b,.mq,.end h2 em{animation:none}.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}
+  .id h1,.role,.facts,.cue b,.end h2 em{animation:none}.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}
 }
 </style>
 </head>
@@ -248,7 +241,6 @@ dialog::backdrop{background:rgba(5,5,6,.9);backdrop-filter:blur(8px)}
 </div></div>
 
 <main>
-<div class="marq" aria-hidden="true"><div class="mq" id="mq"></div></div>
 <section class="band" id="clients">
   <div class="head rv"><div><p class="eyebrow">01 · Clients</p><h2>Edited <em>for</em></h2></div><p>Long form, shorts and AI video for creators and brands in finance, tech and business.</p></div>
   <div class="cos rv" id="cos"></div>
@@ -337,7 +329,6 @@ $('cos').innerHTML=COS.map(([k,n,r,now])=>'<div class="co"><img class="lg" src="
 $('chans').innerHTML=Object.keys(CH).map(k=>'<div class="ch"><span class="av" data-i="'+CH[k].i+'"><img src="logos/'+k+'.png" alt=""></span><div><b>'+esc(name(k))+'</b><small>'+esc(CH[k].s)+'</small></div></div>').join('');
 
 // the channels, rolling under the opening
-{const row=Object.keys(CH).map(k=>'<span>'+esc(name(k))+'</span><i>✦</i>').join('');$('mq').innerHTML=row+row}
 
 // work
 const by=k=>V.filter(v=>v.k===k);
@@ -517,9 +508,16 @@ requestAnimationFrame(loop);
 // one scroll moves between your photo and the timeline, in either direction
 (()=>{let busy=false,gate=false,last=0,dir=1,prevY=scrollY,idle=0,ty0=null,ty1=0;
   const M=()=>trackEl.offsetHeight-innerHeight;
-  const go=to=>{busy=gate=true;const from=scrollY,d=to-from,full=Math.abs(d)/Math.max(1,M()),T=reduce||Math.abs(d)<4?0:Math.max(700,2100*full),t0=performance.now();
-    // the scenes carry their own easing, so the page itself moves at an even pace
-    glide=true;const st=now=>{const k=T?Math.min(1,(now-t0)/T):1;scrollTo({top:from+d*k,behavior:'instant'});if(k<1)requestAnimationFrame(st);else{busy=false;glide=false;last=performance.now()}};requestAnimationFrame(st)};
+  // the move is timed by stage: the photo leaves over 1.6 s, the timeline settles over 2.8 s,
+  // and each scene eases itself, so speed flows smoothly through the hand-over
+  const TG=1600,TT=2800,tAt=p=>p<SPLIT?TG*p/SPLIT:TG+TT*(p-SPLIT)/(1-SPLIT),pAt=t=>t<TG?SPLIT*t/TG:SPLIT+(1-SPLIT)*(t-TG)/TT;
+  const go=to=>{busy=gate=true;const m=M(),from=scrollY,d=to-from,t0=performance.now();glide=true;
+    const done=()=>{busy=false;glide=false;last=performance.now()};
+    if(reduce||Math.abs(d)<4){scrollTo({top:to,behavior:'instant'});done();return}
+    let pos;
+    if(from>m+1){const T=900,sm=k=>k*k*(3-2*k);pos=now=>{const k=Math.min(1,(now-t0)/T);return[from+d*sm(k),k>=1]}}
+    else{const a=tAt(clamp(from/m)),b=tAt(clamp(to/m)),T=Math.abs(b-a);pos=now=>{const k=Math.min(1,(now-t0)/T);return[pAt(a+(b-a)*k)*m,k>=1]}}
+    const st=now=>{const[y,end]=pos(now);scrollTo({top:y,behavior:'instant'});if(!end)requestAnimationFrame(st);else done()};requestAnimationFrame(st)};
   // true when this push should glide to the other stop
   const want=dy=>{const m=M(),y=scrollY;
     if(dy>0&&y<m-2){go(m);return true}
