@@ -331,12 +331,12 @@ const CH={
 const COS=[['dragonfruit','Dragonfruit Media','Video editor','Now'],['yaas','YAAS Media','','Earlier']];
 const V=[
   {id:'_t9RoEUDUPQ',c:'michia',k:'Long form',t:'How the Top 0.001% Build Wealth Faster Than Everybody Else'},
-  {id:'IAzwllumUo4',c:'michia',k:'Long form',t:"EXACTLY How I'd Make My First Million from ZERO (In 24 Minutes)"},
-  {id:'VN1QiJzKtJU',c:'dow',k:'Long form',t:'The Psychology of Spending Money'},
   {id:'tl8IHXfHjpE',c:'aspora',k:'Long form',t:'NRI Taxes Explained: Avoid These Common Tax Filing Mistakes'},
+  {id:'sL16tsGafcQ',c:'hormozi',k:'Long form',t:'If You Want To Create Wealth In 2026, Watch This (4 Paths)'},
+  {id:'VN1QiJzKtJU',c:'dow',k:'Long form',t:'The Psychology of Spending Money'},
+  {id:'IAzwllumUo4',c:'michia',k:'Long form',t:"EXACTLY How I'd Make My First Million from ZERO (In 24 Minutes)"},
   {id:'UiUiSa1Qtxs',c:'diaries',k:'Long form',t:'Ultimate NRI Guide to Investing in India (2025)'},
   {id:'S55jGnq-lek',c:'amer',k:'Long form',t:"How India is Quietly Building the World's New Fitness Capital"},
-  {id:'eT5is1R2HiI',c:'amer',k:'Long form',t:'What Investors REALLY Want to See in Your Pitch'},
   {id:'s_beHV4z4bs',c:'amer',k:'AI video',t:'The Valuation Trap Every Founder Falls For'},
   {id:'1S_cNeLhL5k',c:'zoho',k:'Short',t:'Google Solved One of the Oldest Problem in Education'},
   {id:'M8CfGWjU1HA',c:'dpc',k:'Short',t:'You Can Install Custom Rom on Your Old Phone'},
@@ -399,14 +399,14 @@ dlg.addEventListener('close',()=>{pfr.innerHTML=''});
 const top=$('top');
 addEventListener('scroll',()=>top.classList.toggle('on',scrollY>40),{passive:true});top.classList.toggle('on',scrollY>40);
 const byId=Object.fromEntries(V.map(v=>[v.id,v]));
-const PAL={michia:'#d9b26f',dow:'#6fcf97',zoho:'#e6b450',aspora:'#a98bff',diaries:'#ff8a6b',amer:'#5aa7ff',dpc:'#cfcfd4',sizzle:'#ff9a3c'};
+const PAL={michia:'#d9b26f',dow:'#6fcf97',zoho:'#e6b450',aspora:'#a98bff',diaries:'#ff8a6b',amer:'#5aa7ff',dpc:'#cfcfd4',sizzle:'#ff9a3c',hormozi:'#f4d03f'};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const local=id=>'th/'+id+'.jpg';
 const pics={};V.forEach(v=>{const im=new Image();im.decoding='async';im.src=local(v.id);pics[v.id]=im});
 const ok=im=>im&&im.complete&&im.naturalWidth>0;
 const noise=(()=>{const c=mk(200,200),x=c.getContext('2d'),d=x.createImageData(200,200);for(let i=0;i<d.data.length;i+=4){const n=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=n;d.data[i+3]=255}x.putImageData(d,0,0);return c})();
 // the frame behind the glass: your long form edits, one every few seconds, slow push in, cross dissolve
-const FEAT=['_t9RoEUDUPQ','VN1QiJzKtJU','IAzwllumUo4','tl8IHXfHjpE','S55jGnq-lek','UiUiSa1Qtxs','eT5is1R2HiI','s_beHV4z4bs'],SHOT=3.6,FADE=.7,FW=1280,FH=720;
+const FEAT=['_t9RoEUDUPQ','tl8IHXfHjpE','sL16tsGafcQ','VN1QiJzKtJU','IAzwllumUo4','UiUiSa1Qtxs','S55jGnq-lek','s_beHV4z4bs'],SHOT=3.6,FADE=.7,FW=1280,FH=720;
 const heroC=mk(FW,FH),hx0=heroC.getContext('2d'),reelC=mk(FW,FH),hx=reelC.getContext('2d');
 const drawPic=(im,s,a)=>{if(!ok(im))return;const r=Math.max(FW/im.naturalWidth,FH/im.naturalHeight)*s,w=im.naturalWidth*r,h=im.naturalHeight*r;hx.globalAlpha=a;hx.drawImage(im,(FW-w)/2,(FH-h)/2,w,h);hx.globalAlpha=1};
 const paintReel=t=>{hx.fillStyle='#0a0a0b';hx.fillRect(0,0,FW,FH);
@@ -450,9 +450,9 @@ const TL=(()=>{const sc=new THREE.Scene();sc.background=new THREE.Color('#0a0a0b
   const vs='varying vec2 vUv;varying float vD;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vD=-mv.z;gl_Position=projectionMatrix*mv;}';
   const fsH='uniform sampler2D map;uniform sampler2D map2;uniform float k;varying vec2 vUv;varying float vD;void main(){vec3 c=mix(texture2D(map,vUv).rgb,texture2D(map2,vUv).rgb,k);gl_FragColor=vec4(mix(c,vec3(.039,.039,.043),smoothstep(38.,100.,vD)),1.);}';let heroMat;
   const fs='uniform sampler2D map;uniform vec4 crop;uniform float dim;varying vec2 vUv;varying float vD;void main(){vec3 c=texture2D(map,crop.xy+vUv*crop.zw).rgb*dim;gl_FragColor=vec4(mix(c,vec3(.039,.039,.043),smoothstep(38.,100.,vD)),1.);}';
-  const order=['M8CfGWjU1HA','8CHQ5V7RLFw',null,'IAzwllumUo4','VN1QiJzKtJU','1S_cNeLhL5k','tl8IHXfHjpE','UiUiSa1Qtxs','S55jGnq-lek','eT5is1R2HiI','s_beHV4z4bs'];
+  const order=['M8CfGWjU1HA','8CHQ5V7RLFw',null,'IAzwllumUo4','VN1QiJzKtJU','1S_cNeLhL5k','tl8IHXfHjpE','UiUiSa1Qtxs','sL16tsGafcQ','S55jGnq-lek','s_beHV4z4bs'];
   const HERO=2,CHT=9,G=.22;const widths=order.map((id,i)=>i===HERO?16:byId[id].k==='Short'?CHT*9/16:12);
-  const groups=[{c:'dpc',a:0,b:0},{c:'sizzle',a:1,b:1},{c:'michia',a:3,b:3},{c:'dow',a:4,b:4},{c:'zoho',a:5,b:5},{c:'aspora',a:6,b:6},{c:'diaries',a:7,b:7},{c:'amer',a:8,b:10}];
+  const groups=[{c:'dpc',a:0,b:0},{c:'sizzle',a:1,b:1},{c:'michia',a:3,b:3},{c:'dow',a:4,b:4},{c:'zoho',a:5,b:5},{c:'aspora',a:6,b:6},{c:'diaries',a:7,b:7},{c:'hormozi',a:8,b:8},{c:'amer',a:9,b:10}];
   let x=-(widths[0]+widths[1]+2*G+widths[2]/2);const clips=[];
   widths.forEach((w,i)=>{const id=order[i],v=id&&byId[id];
     const crop=new THREE.Vector4(0,0,1,1);let tex;
