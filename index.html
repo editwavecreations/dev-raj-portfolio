@@ -580,9 +580,9 @@ requestAnimationFrame(loop);
 
 // one scroll plays the move between your photo and the timeline; the page itself stays put
 (()=>{let gDir=1,busy=false,gate=false,last=0,ty0=null,ty1=0,wasTop=scrollY<=1;
-  // the photo leaves over 0.65 s, the timeline settles over 1.15 s; each scene eases itself
+  // the photo leaves over 0.42 s, the timeline settles over 0.72 s; each scene eases itself
   // going back, the timeline moves at an even pace so it answers the scroll at once, then the photo eases in
-  const TG=650,TT=1150,TB=850,tAt=(p,tt)=>p<SPLIT?TG*p/SPLIT:TG+tt*(p-SPLIT)/(1-SPLIT),pAt=(t,tt)=>t<TG?SPLIT*t/TG:SPLIT+(1-SPLIT)*(t-TG)/tt;
+  const TG=420,TT=720,TB=560,tAt=(p,tt)=>p<SPLIT?TG*p/SPLIT:TG+tt*(p-SPLIT)/(1-SPLIT),pAt=(t,tt)=>t<TG?SPLIT*t/TG:SPLIT+(1-SPLIT)*(t-TG)/tt;
   const play=to=>{gDir=to>pA?1:-1;if(reduce){pA=to;return}busy=gate=true;tlLin=to<pA;const tt=tlLin?TB:TT,a=tAt(pA,tt),b=tAt(to,tt),T=Math.abs(b-a),t0=performance.now();
     const st=now=>{const k=T?Math.min(1,(now-t0)/T):1;pA=pAt(a+(b-a)*k,tt);if(k<1)requestAnimationFrame(st);else{pA=to;busy=false;last=performance.now()}};requestAnimationFrame(st)};
   const top=()=>scrollY<=1;
