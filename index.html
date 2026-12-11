@@ -69,7 +69,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 @keyframes nudge{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
 @keyframes cue{0%,100%{transform:scaleY(.4);transform-origin:top}50%{transform:scaleY(1)}}
 .fadeout{opacity:calc(1 - var(--p,0)*3.2);transform:translateY(calc(var(--p,0)*-60px))}
-.hint{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);font-size:13px;color:var(--mut);opacity:calc((var(--p,0) - .55)*4);white-space:nowrap;padding:8px 14px;border-radius:999px;background:rgba(var(--bgr),.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .glabel{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;white-space:nowrap;padding:5px 12px 5px 5px;border-radius:999px;background:rgba(10,10,11,.78);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .2s;color:#f3efe8}
 .glabel img{width:22px;height:22px;border-radius:50%}
 .nogl{position:fixed;inset:0;z-index:0;width:100%;height:100%;object-fit:cover}
@@ -242,7 +241,6 @@ dialog::backdrop{background:rgba(5,5,6,.9);backdrop-filter:blur(8px)}
     <ul class="facts"><li><b>5<i>+</i></b><span>Years editing</span></li><li><b>20<i>+</i></b><span>YouTube channels</span></li><li><b>480K<i>+</i></b><span>Combined subscribers</span></li></ul>
   </div>
   <div class="cue fadeout">Scroll<b></b></div>
-  <div class="hint">Click any clip to watch it</div>
   <a class="more" href="#clients"><i>&#8595;</i>Scroll for more work</a>
 </div></div>
 
