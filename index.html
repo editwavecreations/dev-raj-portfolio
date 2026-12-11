@@ -78,9 +78,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .glabel img{width:22px;height:22px;border-radius:50%}
 .nogl{position:fixed;inset:0;z-index:0;width:100%;height:100%;object-fit:cover}
 .noglp{position:absolute;right:var(--pad);top:50%;transform:translateY(-58%);width:min(30vw,320px);border-radius:22px;border:1px solid rgba(255,255,255,.22);padding:8px;background:rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.noglp img{border-radius:15px;aspect-ratio:3/4;object-fit:cover;width:100%;display:block}
-.noglp{transition:transform .5s cubic-bezier(.2,.7,.2,1),border-color .5s;overflow:hidden}.noglp::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(260px circle at var(--gx,30%) var(--gy,20%),rgba(217,178,111,.28),transparent 65%);mix-blend-mode:screen}
-.noglp:hover{border-color:rgba(217,178,111,.55)}
+.noglp img{border-radius:15px;aspect-ratio:3/4;object-fit:cover;width:100%}
 main{position:relative;z-index:2;background:var(--bg);border-top:1px solid var(--line)}
 
 /* sections */
@@ -417,15 +415,13 @@ if(!R){
   // no WebGL: the same frames behind a glass card, no timeline
   $('gl').replaceWith(heroC);heroC.className='nogl';
   const card=document.createElement('div');card.className='noglp';card.innerHTML='<img src="portrait.jpg" alt="Dev Raj">';document.querySelector('.stick').appendChild(card);
-  if(!reduce){const tilt=e=>{const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;card.style.setProperty('--gx',x*100+'%');card.style.setProperty('--gy',y*100+'%');const mx=e.clientX/innerWidth-.5,my=e.clientY/innerHeight-.5;card.style.transform=getComputedStyle(card).top==='96px'?'perspective(900px) rotateX('+(-my*10)+'deg) rotateY('+(mx*14)+'deg)':'translateY(-58%) perspective(900px) rotateX('+(-my*10)+'deg) rotateY('+(mx*14)+'deg)'};addEventListener('pointermove',tilt,{passive:true});addEventListener('pointerdown',tilt,{passive:true})}
   const tick=n=>{paintHero(reduce?0:n/1000);if(!reduce)requestAnimationFrame(tick)};requestAnimationFrame(tick);
   addEventListener('load',()=>paintHero(0));
   trackEl.style.height='100vh'; // no timeline to scroll into
 }else{
 R.setPixelRatio(Math.min(devicePixelRatio,1.75));
 const mouse={x:0,y:0,tx:0,ty:0};
-const steer=e=>{mouse.tx=e.clientX/innerWidth*2-1;mouse.ty=e.clientY/innerHeight*2-1};addEventListener('pointermove',steer,{passive:true});addEventListener('pointerdown',steer,{passive:true});
-addEventListener('touchmove',e=>{const t=e.touches[0];if(t)steer(t)},{passive:true});
+addEventListener('pointermove',e=>{mouse.tx=e.clientX/innerWidth*2-1;mouse.ty=e.clientY/innerHeight*2-1},{passive:true});
 const tC=new THREE.CanvasTexture(heroC),rC=new THREE.CanvasTexture(reelC);
 // the timeline: every clip is one of your edits, with its real frame
 const TL=(()=>{const sc=new THREE.Scene();sc.background=new THREE.Color('#0a0a0b');
@@ -469,8 +465,8 @@ const TL=(()=>{const sc=new THREE.Scene();sc.background=new THREE.Color('#0a0a0b
       const op=clamp((e-.45)/.25);groups.forEach((g,i)=>{const a=clips[g.a],b=clips[g.b];v.set((a.x-a.w/2+b.x+b.w/2)/2,CHT/2+1.6,0).project(cam);lab[i].style.opacity=v.z<1?op:0;lab[i].style.transform='translate('+((v.x+1)/2*W)+'px,'+((1-v.y)/2*H)+'px) translate(-50%,-100%)'});}}})();
 const GL=(()=>{const sc=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
   const pmap=new THREE.TextureLoader().load('portrait.jpg');pmap.minFilter=THREE.LinearFilter;
-  const u={map:{value:tC},pmap:{value:pmap},res:{value:new THREE.Vector2(1,1)},ta:{value:16/9},time:{value:0},rot:{value:new THREE.Vector3()},pos:{value:new THREE.Vector3()},show:{value:1},vigK:{value:1},mp:{value:new THREE.Vector2()}};
-  const fs=`precision highp float;uniform sampler2D map;uniform sampler2D pmap;uniform vec2 res;uniform float ta,time,show,vigK;uniform vec3 rot,pos;uniform vec2 mp;varying vec2 vUv;
+  const u={map:{value:tC},pmap:{value:pmap},res:{value:new THREE.Vector2(1,1)},ta:{value:16/9},time:{value:0},rot:{value:new THREE.Vector3()},pos:{value:new THREE.Vector3()},show:{value:1},vigK:{value:1}};
+  const fs=`precision highp float;uniform sampler2D map;uniform sampler2D pmap;uniform vec2 res;uniform float ta,time,show,vigK;uniform vec3 rot,pos;varying vec2 vUv;
   vec2 cover(vec2 uv){float a=res.x/res.y;vec2 s=a>ta?vec2(1.,ta/a):vec2(a/ta,1.);return clamp((uv-.5)*s/1.02+.5,.001,.999);}
   mat2 r2(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
   float rb(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
@@ -489,10 +485,9 @@ const GL=(()=>{const sc=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,
         vec3 rr=refract(rd,n,1./1.45),rg=refract(rd,n,1./1.48),rbv=refract(rd,n,1./1.52);float k=.16+(1.-abs(n.z))*.22;
         vec3 g=vec3(bg(uv+rr.xy*k).r,bg(uv+rg.xy*k).g,bg(uv+rbv.xy*k).b);
         if(inner>.5){vec2 pu=lp.xy/vec2(.84,1.14)*.5+.5;vec3 ph=texture2D(pmap,pu).rgb;vec3 s=vec3(0.);for(int j=0;j<8;j++){float an=float(j)*.785;s+=bg(uv+vec2(cos(an),sin(an))*.03);}s/=8.;
-          float lum=dot(ph,vec3(.3,.59,.11));g=ph*1.08+s*.28*(1.-smoothstep(.03,.3,lum))+s*.06;float sw=mod(time*.16,1.6)-.3;float d1=(pu.x*.8+pu.y*.45-.62-mp.x*.55+mp.y*.25)*5.,d2=(pu.x*.8+pu.y*.45-sw*1.25)*9.;float band=exp(-d1*d1)*.09+exp(-d2*d2)*.07;g+=vec3(1.,.9,.72)*band;}
-        vec3 l=normalize(vec3(-.5+mp.x*1.1,.8-mp.y*.9,.6));float sp=pow(max(dot(reflect(rd,n),l),0.),60.);
-        float rim=(1.-inner)*pow(1.-abs(ln.z),2.);vec3 gold=vec3(.85,.7,.44);
-        vec3 gc=mix(g*vec3(.97,.99,1.03),mix(vec3(1.),gold*1.25,.45),fr*.6)+sp*vec3(1.,.93,.8)*.95+gold*rim*.22;col=mix(under,gc,show);}}
+          float lum=dot(ph,vec3(.3,.59,.11));g=ph*1.08+s*.28*(1.-smoothstep(.03,.3,lum))+s*.06;}
+        vec3 l=normalize(vec3(-.5,.8,.6));float sp=pow(max(dot(reflect(rd,n),l),0.),60.);
+        vec3 gc=mix(g*vec3(.97,.99,1.03),vec3(1.),fr*.6)+sp*.9;col=mix(under,gc,show);}}
     gl_FragColor=vec4(col,1.);}`;
   const m=new THREE.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:fs});
   const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);q.frustumCulled=false;sc.add(q);
@@ -500,7 +495,7 @@ const GL=(()=>{const sc=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,
   return{sc,cam,frame(t,pa,W,H){u.res.value.set(W,H);u.time.value=t;const intro=reduce?1:clamp((performance.now()-t0)/1600),ie=1-(1-intro)**3;
       const asp=W/H,wide=asp>1.1,e=pa*pa;u.vigK.value=1-e;u.show.value=1-ease(clamp((pa-.35)/.6));
       u.pos.value.set(wide?Math.min(2,asp*.75):0,(wide?.08:.6)+e*2.2,-(1-ie)*1.2-e*2-(wide?0:3.2));
-      const idle=reduce?0:1;u.mp.value.set(mouse.x,mouse.y);u.rot.value.set(mouse.y*.2+Math.sin(t*.31)*.012*idle-e*.7,mouse.x*.28+Math.sin(t*.4)*.02*idle-(1-ie)*.45+e*.9,0);}}})();
+      const idle=reduce?0:1;u.rot.value.set(mouse.y*.07+Math.sin(t*.31)*.012*idle-e*.7,mouse.x*.1+Math.sin(t*.4)*.02*idle-(1-ie)*.45+e*.9,0);}}})();
 
 const SPLIT=.3;let tlLin=false,onTL=false,pS=prog(),glide=false;
 // click a clip to watch it here
