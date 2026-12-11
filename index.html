@@ -65,6 +65,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .id h1 em{color:var(--warm)}
 .role{margin:20px 0 0;font-size:clamp(16px,1.5vw,20px);animation:settle 1.5s .12s cubic-bezier(.16,.84,.24,1) both}
 .role span{color:var(--mut)}
+.cred{margin:10px 0 0;max-width:46ch;font-size:clamp(14px,1.15vw,16px);line-height:1.55;color:var(--mut);animation:settle 1.55s .16s cubic-bezier(.16,.84,.24,1) both}
+.cred b{font-weight:500;color:var(--ink)}
 .facts{display:flex;flex-wrap:wrap;gap:18px 0;margin:30px 0 0;padding:0;list-style:none;animation:settle 1.6s .2s cubic-bezier(.16,.84,.24,1) both}
 .facts li{padding:0 clamp(20px,2.4vw,34px);border-left:1px solid var(--line)}
 .facts li:first-child{padding-left:0;border-left:0}
@@ -246,7 +248,7 @@ dialog::backdrop{background:rgba(5,5,6,.9);backdrop-filter:blur(8px)}
   .shorts>*,.say>*{flex:0 0 68%;scroll-snap-align:start}
 }
 @media (prefers-reduced-motion:reduce){
-  .id h1,.role,.facts,.cue b,.more i,.end h2 em{animation:none}.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}
+  .id h1,.role,.cred,.facts,.cue b,.more i,.end h2 em{animation:none}.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}
 }
 .ab{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,96px);align-items:start;border-top:1px solid var(--line);padding-top:clamp(40px,5vw,72px)}
 .ab .head{margin:0}
@@ -272,6 +274,7 @@ dialog::backdrop{background:rgba(5,5,6,.9);backdrop-filter:blur(8px)}
   <div class="id fadeout">
     <h1 class="serif">Dev <em>Raj</em></h1>
     <p class="role">Lead video editor <span>at</span> Dragonfruit Media</p>
+    <p class="cred">Edited for <b>Alex Hormozi</b>, <b>Michia Rohrssen</b>, <b>Dow Janes</b>, <b>NRI Shaala</b> and more.</p>
     <ul class="facts"><li><b>5<i>+</i></b><span>Years editing</span></li><li><b>20<i>+</i></b><span>YouTube channels</span></li><li><b>5M<i>+</i></b><span>Combined subscribers</span></li></ul>
   </div>
   <div class="cue fadeout">Scroll<b></b></div>
