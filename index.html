@@ -319,9 +319,9 @@ const ok=im=>im&&im.complete&&im.naturalWidth>0;
 const noise=(()=>{const c=mk(200,200),x=c.getContext('2d'),d=x.createImageData(200,200);for(let i=0;i<d.data.length;i+=4){const n=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=n;d.data[i+3]=255}x.putImageData(d,0,0);return c})();
 // the frame behind the glass: your long form edits, one every few seconds, slow push in, cross dissolve
 const FEAT=['_t9RoEUDUPQ','VN1QiJzKtJU','IAzwllumUo4','tl8IHXfHjpE','S55jGnq-lek','UiUiSa1Qtxs','eT5is1R2HiI','s_beHV4z4bs'],SHOT=3.6,FADE=.7,FW=1280,FH=720;
-const heroC=mk(FW,FH),hx=heroC.getContext('2d');
+const heroC=mk(FW,FH),hx0=heroC.getContext('2d'),reelC=mk(FW,FH),hx=reelC.getContext('2d');
 const drawPic=(im,s,a)=>{if(!ok(im))return;const r=Math.max(FW/im.naturalWidth,FH/im.naturalHeight)*s,w=im.naturalWidth*r,h=im.naturalHeight*r;hx.globalAlpha=a;hx.drawImage(im,(FW-w)/2,(FH-h)/2,w,h);hx.globalAlpha=1};
-const paintHero=t=>{hx.fillStyle='#0a0a0b';hx.fillRect(0,0,FW,FH);
+const paintReel=t=>{hx.fillStyle='#0a0a0b';hx.fillRect(0,0,FW,FH);
   const n=Math.floor(t/SHOT),f=(t%SHOT)/SHOT,cur=pics[FEAT[n%FEAT.length]],prev=pics[FEAT[(n+FEAT.length-1)%FEAT.length]];
   const fa=Math.min(1,(t%SHOT)/FADE);
   if(fa<1)drawPic(prev,1.1+.04,1);
@@ -331,6 +331,11 @@ const paintHero=t=>{hx.fillStyle='#0a0a0b';hx.fillRect(0,0,FW,FH);
   g=hx.createLinearGradient(0,FH*.45,0,FH);g.addColorStop(0,'rgba(10,10,11,0)');g.addColorStop(1,'rgba(10,10,11,.78)');hx.fillStyle=g;hx.fillRect(0,0,FW,FH);
   hx.save();hx.globalCompositeOperation='overlay';hx.globalAlpha=.08;hx.fillStyle=hx.createPattern(noise,'repeat');hx.translate((t*61)%200,(t*37)%200);hx.fillRect(-200,-200,FW+400,FH+400);hx.restore()};
 
+
+// behind the glass: only the noir and gold colour, a slow warm light drifting over black
+const paintHero=t=>{const x=hx0,W=FW,H=FH;x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle='#0a0a0b';x.fillRect(0,0,W,H);
+  [[.78,.28,.62,.2,.22],[.18,.9,.55,.14,.1]].forEach(([cx,cy,r,a,s],i)=>{const px=W*(cx+Math.sin(t*s+i*2)*.06),py=H*(cy+Math.cos(t*s*.8+i)*.06),R=Math.max(W,H)*r,g=x.createRadialGradient(px,py,0,px,py,R);g.addColorStop(0,'rgba(217,178,111,'+a+')');g.addColorStop(.5,'rgba(217,178,111,'+(a*.3)+')');g.addColorStop(1,'rgba(217,178,111,0)');x.fillStyle=g;x.fillRect(0,0,W,H)});
+  x.save();x.globalCompositeOperation='overlay';x.globalAlpha=.07;x.fillStyle=x.createPattern(noise,'repeat');x.translate((t*61)%200,(t*37)%200);x.fillRect(-200,-200,W+400,H+400);x.restore()};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const trackEl=$('hero');
 const prog=()=>{const max=trackEl.offsetHeight-innerHeight;return Math.min(1,Math.max(0,scrollY/(max||1)))};
@@ -347,7 +352,7 @@ if(!R){
 R.setPixelRatio(Math.min(devicePixelRatio,1.75));
 const mouse={x:0,y:0,tx:0,ty:0};
 addEventListener('pointermove',e=>{mouse.tx=e.clientX/innerWidth*2-1;mouse.ty=e.clientY/innerHeight*2-1},{passive:true});
-const tC=new THREE.CanvasTexture(heroC);
+const tC=new THREE.CanvasTexture(heroC),rC=new THREE.CanvasTexture(reelC);
 // the timeline: every clip is one of your edits, with its real frame
 const TL=(()=>{const sc=new THREE.Scene();sc.background=new THREE.Color('#0a0a0b');
   const cam=new THREE.PerspectiveCamera(32,1,.1,300);
@@ -359,7 +364,7 @@ const TL=(()=>{const sc=new THREE.Scene();sc.background=new THREE.Color('#0a0a0b
   let x=-(widths[0]+widths[1]+2*G+widths[2]/2);const clips=[];
   widths.forEach((w,i)=>{const id=order[i],v=id&&byId[id];
     const crop=new THREE.Vector4(0,0,1,1);let tex;
-    if(i===HERO)tex=tC;
+    if(i===HERO)tex=rC;
     else{tex=new THREE.Texture(pics[id]);tex.anisotropy=R.capabilities.getMaxAnisotropy?Math.min(8,R.capabilities.getMaxAnisotropy()):4;tex.minFilter=THREE.LinearFilter;
       const fit=()=>{const im=pics[id],ia=im.naturalWidth/im.naturalHeight,ca=w/CHT;if(ia>ca){const z=ca/ia;crop.set((1-z)/2,0,z,1)}else{const z=ia/ca;crop.set(0,(1-z)/2,1,z)}tex.needsUpdate=true};
       if(ok(pics[id]))fit();else pics[id].addEventListener('load',fit)}
@@ -434,7 +439,7 @@ function loop(now){requestAnimationFrame(loop);
   const t=reduce?0:(now-t00)/1000,W=innerWidth,H=innerHeight;
   if(R.domElement.width!==Math.floor(W*R.getPixelRatio())||R.domElement.height!==Math.floor(H*R.getPixelRatio()))R.setSize(W,H,false);
   mouse.x+=(mouse.tx-mouse.x)*.06;mouse.y+=(mouse.ty-mouse.y)*.06;
-  paintHero(t);tC.needsUpdate=true;
+  paintHero(t);tC.needsUpdate=true;if(p>SPLIT){paintReel(t);rC.needsUpdate=true}
   if(p>SPLIT){onTL=true;TL.frame(t,(p-SPLIT)/(1-SPLIT),W,H);R.render(TL.sc,TL.cam)}
   else{if(onTL){onTL=false;document.body.style.cursor=''}TL.off();GL.frame(t,clamp(p/SPLIT),W,H);R.render(GL.sc,GL.cam)}}
 requestAnimationFrame(loop);
