@@ -248,6 +248,16 @@ dialog::backdrop{background:rgba(5,5,6,.9);backdrop-filter:blur(8px)}
 @media (prefers-reduced-motion:reduce){
   .id h1,.role,.facts,.cue b,.more i,.end h2 em{animation:none}.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}
 }
+.ab{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,96px);align-items:start;border-top:1px solid var(--line);padding-top:clamp(40px,5vw,72px)}
+.ab .head{margin:0}
+.abt p{margin:0 0 18px;color:var(--ink);font-size:clamp(16px,1.35vw,19px);line-height:1.65;max-width:60ch;opacity:.88}
+.abt p:first-child{opacity:1}
+.facts2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:clamp(24px,3vw,40px) 0 0}
+.facts2 div{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--s1)}
+.facts2 dt{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--warm);margin-bottom:6px}
+.facts2 dd{margin:0;font-size:14px;color:var(--ink)}
+@media(max-width:1000px){.facts2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.ab{grid-template-columns:minmax(0,1fr);gap:20px}}
 </style>
 </head>
 <body>
@@ -296,8 +306,25 @@ dialog::backdrop{background:rgba(5,5,6,.9);backdrop-filter:blur(8px)}
   <div class="say" id="say"></div>
 </section>
 
+<section class="band about" id="about">
+  <div class="ab">
+    <div class="head rv"><div><p class="eyebrow">04 · About</p><h2>The story <em>comes first.</em></h2></div></div>
+    <div class="abt rv">
+      <p>I'm Dev, a lead video editor at Dragonfruit Media, a video production company in California. For the last five years I've edited long form, shorts and AI video for YouTube channels in finance, tech and business.</p>
+      <p>I edit with the viewer in mind. Every cut has to earn its place, and every scene has to give people a reason to keep watching. I hold my work to a top 1% standard, so the details matter as much as the big moments.</p>
+      <p>I work from Bangalore with a team in California, so I'm used to working across time zones and keeping projects moving.</p>
+      <dl class="facts2">
+        <div><dt>Based in</dt><dd>Bangalore, India</dd></div>
+        <div><dt>Now</dt><dd>Dragonfruit Media</dd></div>
+        <div><dt>Before</dt><dd>YAAS Media</dd></div>
+        <div><dt>Tools</dt><dd>Premiere Pro, After Effects</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
 <footer class="end" id="contact">
-  <p class="eyebrow rv">04 · Contact</p>
+  <p class="eyebrow rv">05 · Contact</p>
   <h2 class="rv">Let's make<br>the <em>next one.</em></h2>
   <p class="lede rv">Got a channel, a launch or a story to cut? Message me on any of these and let's talk.</p>
   <div class="cards rv">
