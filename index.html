@@ -326,7 +326,7 @@ const paintHero=t=>{hx.fillStyle='#0a0a0b';hx.fillRect(0,0,FW,FH);
   const fa=Math.min(1,(t%SHOT)/FADE);
   if(fa<1)drawPic(prev,1.1+.04,1);
   drawPic(cur,1.03+f*.07,fa);
-  hx.fillStyle='rgba(10,10,11,.42)';hx.fillRect(0,0,FW,FH);
+  hx.fillStyle='rgba(10,10,11,.5)';hx.fillRect(0,0,FW,FH);
   let g=hx.createRadialGradient(FW*.8,FH*.2,0,FW*.8,FH*.2,FW*.8);g.addColorStop(0,'rgba(217,178,111,.18)');g.addColorStop(1,'rgba(217,178,111,0)');hx.fillStyle=g;hx.fillRect(0,0,FW,FH);
   g=hx.createLinearGradient(0,FH*.45,0,FH);g.addColorStop(0,'rgba(10,10,11,0)');g.addColorStop(1,'rgba(10,10,11,.78)');hx.fillStyle=g;hx.fillRect(0,0,FW,FH);
   hx.save();hx.globalCompositeOperation='overlay';hx.globalAlpha=.08;hx.fillStyle=hx.createPattern(noise,'repeat');hx.translate((t*61)%200,(t*37)%200);hx.fillRect(-200,-200,FW+400,FH+400);hx.restore()};
@@ -355,7 +355,7 @@ const TL=(()=>{const sc=new THREE.Scene();sc.background=new THREE.Color('#0a0a0b
   const fs='uniform sampler2D map;uniform vec4 crop;uniform float dim;varying vec2 vUv;varying float vD;void main(){vec3 c=texture2D(map,crop.xy+vUv*crop.zw).rgb*dim;gl_FragColor=vec4(mix(c,vec3(.039,.039,.043),smoothstep(38.,100.,vD)),1.);}';
   const order=['M8CfGWjU1HA','8CHQ5V7RLFw',null,'IAzwllumUo4','VN1QiJzKtJU','1S_cNeLhL5k','tl8IHXfHjpE','UiUiSa1Qtxs','S55jGnq-lek','eT5is1R2HiI','s_beHV4z4bs'];
   const HERO=2,CHT=9,G=.22;const widths=order.map((id,i)=>i===HERO?16:byId[id].k==='Short'?CHT*9/16:12);
-  const groups=[{c:'dpc',a:0,b:0},{c:'sizzle',a:1,b:1},{c:'michia',a:2,b:3},{c:'dow',a:4,b:4},{c:'zoho',a:5,b:5},{c:'aspora',a:6,b:6},{c:'diaries',a:7,b:7},{c:'amer',a:8,b:10}];
+  const groups=[{c:'dpc',a:0,b:0},{c:'sizzle',a:1,b:1},{c:'michia',a:3,b:3},{c:'dow',a:4,b:4},{c:'zoho',a:5,b:5},{c:'aspora',a:6,b:6},{c:'diaries',a:7,b:7},{c:'amer',a:8,b:10}];
   let x=-(widths[0]+widths[1]+2*G+widths[2]/2);const clips=[];
   widths.forEach((w,i)=>{const id=order[i],v=id&&byId[id];
     const crop=new THREE.Vector4(0,0,1,1);let tex;
