@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 /* opening: you behind the glass, then the shot pulls back into the edit timeline */
 #gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0}
 #labels{position:fixed;inset:0;z-index:1;pointer-events:none}
-.track{position:relative;z-index:1;height:360vh}
+.track{position:relative;z-index:1;height:100vh;height:100svh}
 .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;pointer-events:none}
 .stick a{pointer-events:auto}
 .id{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(40px,8vh,88px)}
@@ -397,7 +397,7 @@ const paintHero=t=>{const x=hx0,W=FW,H=FH;x.globalCompositeOperation='source-ove
   x.save();x.globalCompositeOperation='overlay';x.globalAlpha=.05;x.fillStyle=x.createPattern(noise,'repeat');x.translate((t*61)%200,(t*37)%200);x.fillRect(-200,-200,W+400,H+400);x.restore()};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const trackEl=$('hero');
-const prog=()=>{const max=trackEl.offsetHeight-innerHeight;return Math.min(1,Math.max(0,scrollY/(max||1)))};
+let pA=0;const prog=()=>pA; // how far the opening has played: 0 your photo, 1 the timeline
 const ease=p=>p<.5?4*p*p*p:1-(-2*p+2)**3/2, clamp=v=>Math.min(1,Math.max(0,v));
 const coverDist=(fov,asp,w,h)=>{const vh=asp>w/h?w/asp:h;return vh/2/Math.tan(fov*Math.PI/360)};
 let R=null;try{if(window.THREE)R=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'})}catch(e){R=null}
@@ -495,7 +495,7 @@ addEventListener('pointermove',e=>{if(e.target.closest('main,dialog,header'))ret
 addEventListener('click',e=>{if(e.target.closest('a,button,video,main,dialog,header'))return;const v=pick(e.clientX,e.clientY);if(v==='#work')$('work').scrollIntoView({behavior:'smooth'});else if(v)open(v.id)});
 const t00=performance.now();
 function loop(now){requestAnimationFrame(loop);
-  const pT=prog();pS+=(pT-pS)*(reduce||glide?1:.14);if(Math.abs(pT-pS)<.0004)pS=pT;const p=pS;document.body.style.setProperty('--p',p.toFixed(4));
+  pS=prog();const p=pS;document.body.style.setProperty('--p',p.toFixed(4));
   if(scrollY>trackEl.offsetHeight+40)return; // the page has covered the opening: nothing to draw
   const t=reduce?0:(now-t00)/1000,W=innerWidth,H=innerHeight;
   if(R.domElement.width!==Math.floor(W*R.getPixelRatio())||R.domElement.height!==Math.floor(H*R.getPixelRatio()))R.setSize(W,H,false);
@@ -505,42 +505,31 @@ function loop(now){requestAnimationFrame(loop);
   else{if(onTL){onTL=false;document.body.style.cursor=''}TL.off();GL.frame(t,clamp(p/SPLIT),W,H);R.render(GL.sc,GL.cam)}}
 requestAnimationFrame(loop);
 
-// one scroll moves between your photo and the timeline, in either direction
-(()=>{let busy=false,gate=false,last=0,dir=1,prevY=scrollY,idle=0,ty0=null,ty1=0;
-  const M=()=>trackEl.offsetHeight-innerHeight;
-  // the move is timed by stage: the photo leaves over 1.6 s, the timeline settles over 2.8 s,
-  // and each scene eases itself, so speed flows smoothly through the hand-over
-  const TG=1600,TT=2800,tAt=p=>p<SPLIT?TG*p/SPLIT:TG+TT*(p-SPLIT)/(1-SPLIT),pAt=t=>t<TG?SPLIT*t/TG:SPLIT+(1-SPLIT)*(t-TG)/TT;
-  const go=to=>{busy=gate=true;const m=M(),from=scrollY,d=to-from,t0=performance.now();glide=true;
-    const done=()=>{busy=false;glide=false;last=performance.now()};
-    if(reduce||Math.abs(d)<4){scrollTo({top:to,behavior:'instant'});done();return}
-    let pos;
-    if(from>m+1){const T=900,sm=k=>k*k*(3-2*k);pos=now=>{const k=Math.min(1,(now-t0)/T);return[from+d*sm(k),k>=1]}}
-    else{const a=tAt(clamp(from/m)),b=tAt(clamp(to/m)),T=Math.abs(b-a);pos=now=>{const k=Math.min(1,(now-t0)/T);return[pAt(a+(b-a)*k)*m,k>=1]}}
-    const st=now=>{const[y,end]=pos(now);scrollTo({top:y,behavior:'instant'});if(!end)requestAnimationFrame(st);else done()};requestAnimationFrame(st)};
-  // true when this push should glide to the other stop
-  const want=dy=>{const m=M(),y=scrollY;
-    if(dy>0&&y<m-2){go(m);return true}
-    if(dy<0&&y>2&&y<=m+2){go(0);return true}
-    if(dy<0&&y>m+2&&y<m+innerHeight*.7){go(m);return true}
-    return false};
-  const held=()=>scrollY<M()+innerHeight*.7;
+// one scroll plays the move between your photo and the timeline; the page itself stays put
+(()=>{let busy=false,gate=false,last=0,ty0=null,ty1=0,wasTop=scrollY<=1;
+  // the photo leaves over 1 s, the timeline settles over 1.8 s; each scene eases itself
+  const TG=1000,TT=1800,tAt=p=>p<SPLIT?TG*p/SPLIT:TG+TT*(p-SPLIT)/(1-SPLIT),pAt=t=>t<TG?SPLIT*t/TG:SPLIT+(1-SPLIT)*(t-TG)/TT;
+  const play=to=>{if(reduce){pA=to;return}busy=gate=true;const a=tAt(pA),b=tAt(to),T=Math.abs(b-a),t0=performance.now();
+    const st=now=>{const k=T?Math.min(1,(now-t0)/T):1;pA=pAt(a+(b-a)*k);if(k<1)requestAnimationFrame(st);else{pA=to;busy=false;last=performance.now()}};requestAnimationFrame(st)};
+  const top=()=>scrollY<=1;
+  // true when this push should play the move instead of scrolling the page
+  const want=dy=>{if(!top())return false;if(dy>0&&pA<1){play(1);return true}if(dy<0&&pA>0){play(0);return true}return false};
   addEventListener('wheel',e=>{if(e.ctrlKey||dlg.open||Math.abs(e.deltaY)<Math.abs(e.deltaX))return;
     const now=performance.now(),gap=now-last;last=now;
-    if(busy){if(held())e.preventDefault();return}
-    if(gate){if(gap<240){if(scrollY<=M()+2)e.preventDefault();return}gate=false} // the trackpad's glide after a move
+    if(busy){if(top())e.preventDefault();return}
+    if(gate){if(gap<240){if(top())e.preventDefault();return}gate=false} // the trackpad keeps sending after a swipe
     if(want(e.deltaY))e.preventDefault()},{passive:false});
+  // arriving back at the top by scrolling up shows the timeline; the next push up plays back to the photo
+  addEventListener('scroll',()=>{const t=top();if(t&&!wasTop)gate=true;wasTop=t;if(!t&&pA<1&&!busy)play(1)},{passive:true}); // a menu link or the scrollbar leaves the photo: bring the timeline in
   addEventListener('touchstart',e=>{ty0=e.touches.length===1&&!dlg.open?e.touches[0].clientY:null;ty1=ty0},{passive:true});
-  addEventListener('touchmove',e=>{if(ty0===null)return;ty1=e.touches[0].clientY;const dy=ty0-ty1,m=M(),y=scrollY;
-    if(busy||(dy>0&&y<m-2)||(dy<0&&y>2&&y<m+innerHeight*.7))if(e.cancelable)e.preventDefault()},{passive:false});
+  addEventListener('touchmove',e=>{if(ty0===null)return;ty1=e.touches[0].clientY;const dy=ty0-ty1;
+    if(busy||(top()&&((dy>0&&pA<1)||(dy<0&&pA>0))))if(e.cancelable)e.preventDefault()},{passive:false});
   addEventListener('touchend',()=>{if(ty0===null)return;const dy=ty0-ty1;ty0=null;if(!busy&&Math.abs(dy)>24){gate=false;want(dy)}},{passive:true});
   addEventListener('keydown',e=>{if(dlg.open||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;
     const k=e.key,dn=k==='ArrowDown'||k==='PageDown'||(k===' '&&!e.shiftKey),up=k==='ArrowUp'||k==='PageUp'||(k===' '&&e.shiftKey);
-    if(!dn&&!up)return;if(busy){if(held())e.preventDefault();return}
+    if(!dn&&!up)return;if(busy){if(top())e.preventDefault();return}
     if(want(dn?1:-1))e.preventDefault()});
-  // anything that stops halfway (a scrollbar drag, a fling) settles on the nearer stop
-  addEventListener('scroll',()=>{const y=scrollY;if(y!==prevY)dir=y>prevY?1:-1;prevY=y;clearTimeout(idle);if(busy)return;
-    idle=setTimeout(()=>{const m=M(),y=scrollY;if(busy||ty0!==null||y<=2||y>=m-2)return;go(dir>0||y>m*.85?m:0)},180)},{passive:true});
+  if(!top())pA=1; // opened partway down the page
 })();
 }
 
