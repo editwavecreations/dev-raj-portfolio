@@ -306,6 +306,7 @@ const CH={
   aspora:{n:'NRI Shaala by Aspora',s:'78.3K subscribers',i:'NS'},
   diaries:{n:'NRI Diaries by Nupur Dave',s:'18.8K subscribers',i:'ND'},
   amer:{n:'Americonomics by Akash Bhat',s:'YouTube channel',i:'AM'},
+  hormozi:{n:'Alex Hormozi',s:'4.7M subscribers',i:'AH'},
   dpc:{n:'Death of PC',s:'10.4K subscribers',i:'DP'},
   sizzle:{n:'Sizzle Room by Licious',s:'6.1K subscribers',i:'SR'}};
 const COS=[['dragonfruit','Dragonfruit Media','Video editor','Now'],['yaas','YAAS Media','','Earlier']];
@@ -336,7 +337,7 @@ const tile=v=>'<a class="tile rv" href="https://www.youtube.com/watch?v='+v.id+'
 
 // brands
 $('cos').innerHTML=COS.map(([k,n,r,now])=>'<div class="co"><img class="lg" src="logos/'+k+'.png" alt="'+esc(n)+'" data-wm="'+esc(n)+'"><div><small>'+esc(r)+'</small></div>'+(now?'<span class="now'+(now==='Now'?'':' was')+'">'+esc(now)+'</span>':'')+'</div>').join('');
-$('chans').innerHTML=Object.keys(CH).map(k=>'<div class="ch"><span class="av" data-i="'+CH[k].i+'"><img src="logos/'+k+'.png" alt=""></span><div><b>'+esc(name(k))+'</b><small>'+esc(CH[k].s)+'</small></div></div>').join('');
+$('chans').innerHTML=Object.keys(CH).filter(k=>k!=='amer').map(k=>'<div class="ch"><span class="av" data-i="'+CH[k].i+'"><img src="logos/'+k+'.png" alt=""></span><div><b>'+esc(name(k))+'</b><small>'+esc(CH[k].s)+'</small></div></div>').join('');
 
 // the channels, rolling under the opening
 
